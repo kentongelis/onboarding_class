@@ -1,0 +1,15 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16   # Postgres 16 with the pgvector extension installed
+    environment:
+      POSTGRES_USER: handbook
+      POSTGRES_PASSWORD: handbook
+      POSTGRES_DB: handbook
+    ports:
+      - "5433:5432"
+    volumes:                 
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/create-test-db.sql:/docker-entrypoint-initdb.d/create-test-db.sql:ro
+
+volumes:
+  pgdata:

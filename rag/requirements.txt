@@ -1,0 +1,15 @@
+fastapi
+uvicorn
+python-multipart
+python-dotenv
+sqlalchemy>=2.0
+psycopg[binary]>=3.2
+alembic
+openai
+anthropic
+tiktoken
+pypdf
+python-docx
+pyyaml
+pytest
+httpx

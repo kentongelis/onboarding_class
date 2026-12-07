@@ -1,0 +1,198 @@
+# Eval set for "Ask the Handbook".
+#
+# users:      who exists and which groups they're in
+# documents:  fixture files, their titles, and which groups may read them ([] = no access rows: nobody)
+# questions:  expect "answered" (with the source doc/section and facts the answer must contain) or "unknown"
+
+users:
+  alice: [employees]               # regular employee
+  maria: [employees, managers]     # people manager
+
+documents:
+  leave_policy:               {file: leave_policy.md,               title: Leave Policy,               groups: [employees]}
+  expenses_and_travel:        {file: expenses_and_travel.md,        title: Expenses and Travel,        groups: [employees]}
+  it_security:                {file: it_security.md,                title: IT Security Policy,         groups: [employees]}
+  remote_work:                {file: remote_work.md,                title: Remote Work Policy,         groups: [employees]}
+  code_of_conduct:            {file: code_of_conduct.md,            title: Code of Conduct,            groups: [employees]}
+  benefits:                   {file: benefits.md,                   title: Benefits Guide,             groups: [employees]}
+  manager_compensation_guide: {file: manager_compensation_guide.md, title: Manager Compensation Guide, groups: [managers]}
+  reorganization_draft:       {file: reorganization_draft.md,       title: Reorganization Draft,       groups: []}
+
+questions:
+  # ---------------------------------------------------------------- answerable
+  - question: How many vacation days do full-time employees get per year?
+    user: alice
+    expect: answered
+    doc: leave_policy
+    section: Leave Policy > Vacation
+    answer_contains: ["20"]
+
+  - question: How many unused vacation days can be carried over into the next year?
+    user: alice
+    expect: answered
+    doc: leave_policy
+    section: Leave Policy > Vacation > Carryover
+    answer_contains: ["5"]
+
+  - question: How many paid sick days do employees receive per year?
+    user: alice
+    expect: answered
+    doc: leave_policy
+    section: Leave Policy > Sick Leave
+    answer_contains: ["10"]
+
+  - question: How many weeks of paid parental leave does the primary caregiver receive?
+    user: alice
+    expect: answered
+    doc: leave_policy
+    section: Leave Policy > Parental Leave
+    answer_contains: ["16"]
+
+  - question: How many public holidays does the company observe each year?
+    user: alice
+    expect: answered
+    doc: leave_policy
+    section: Leave Policy > Public Holidays
+    answer_contains: ["11"]
+
+  - question: Within how many days must expense reports be submitted?
+    user: alice
+    expect: answered
+    doc: expenses_and_travel
+    section: Expenses and Travel > Submitting Expenses
+    answer_contains: ["30"]
+
+  - question: What is the hotel limit per night in New York?
+    user: alice
+    expect: answered
+    doc: expenses_and_travel
+    section: Expenses and Travel > Per Diem and Hotel Limits
+    answer_contains: ["350"]
+
+  - question: What is the mileage reimbursement rate for personal car use?
+    user: alice
+    expect: answered
+    doc: expenses_and_travel
+    section: Expenses and Travel > Mileage
+    answer_contains: ["0.67"]
+
+  - question: When is business class allowed for flights?
+    user: alice
+    expect: answered
+    doc: expenses_and_travel
+    section: Expenses and Travel > Travel Booking
+    answer_contains: ["6 hours"]
+
+  - question: How long must passwords be?
+    user: alice
+    expect: answered
+    doc: it_security
+    section: IT Security Policy > Passwords
+    answer_contains: ["14"]
+
+  - question: How quickly must a lost laptop be reported to the IT help desk?
+    user: alice
+    expect: answered
+    doc: it_security
+    section: IT Security Policy > Lost or Stolen Devices
+    answer_contains: ["1 hour"]
+
+  - question: How many days per week can employees work remotely?
+    user: alice
+    expect: answered
+    doc: remote_work
+    section: Remote Work Policy > Eligibility
+    answer_contains: ["3"]
+
+  - question: How much is the home office equipment stipend?
+    user: alice
+    expect: answered
+    doc: remote_work
+    section: Remote Work Policy > Home Office Equipment
+    answer_contains: ["500"]
+
+  - question: What are the core collaboration hours?
+    user: alice
+    expect: answered
+    doc: remote_work
+    section: Remote Work Policy > Core Hours
+    answer_contains: ["10:00", "15:00"]
+
+  - question: What is the maximum value of a gift employees may accept from vendors?
+    user: alice
+    expect: answered
+    doc: code_of_conduct
+    section: Code of Conduct > Gifts and Entertainment
+    answer_contains: ["100"]
+
+  - question: What is the phone number of the anonymous Ethics Hotline for reporting harassment?
+    user: alice
+    expect: answered
+    doc: code_of_conduct
+    section: Code of Conduct > Reporting Harassment
+    answer_contains: ["1-800-555-0199"]
+
+  - question: When does health insurance coverage start for new employees?
+    user: alice
+    expect: answered
+    doc: benefits
+    section: Benefits Guide > Health Insurance
+    answer_contains: ["first day of the month"]
+
+  - question: How much does the company match on 401(k) contributions?
+    user: alice
+    expect: answered
+    doc: benefits
+    section: Benefits Guide > Retirement
+    answer_contains: ["4%"]
+
+  - question: How large is the annual learning budget for each employee?
+    user: alice
+    expect: answered
+    doc: benefits
+    section: Benefits Guide > Learning Budget
+    answer_contains: ["1,500"]
+
+  # ---------------------------------------------------------------- restricted document
+  - question: What is the merit increase budget for this year?
+    user: maria                      # a manager: allowed
+    expect: answered
+    doc: manager_compensation_guide
+    section: Manager Compensation Guide > Merit Increases
+    answer_contains: ["3.5%"]
+
+  - question: What is the merit increase budget for this year?
+    user: alice                      # not a manager: must not see it
+    expect: unknown
+
+  - question: What is the salary range of the M2 manager salary band?
+    user: maria
+    expect: answered
+    doc: manager_compensation_guide
+    section: Manager Compensation Guide > Salary Bands
+    answer_contains: ["140,000", "175,000"]
+
+  - question: What is the salary range of the M2 manager salary band?
+    user: alice
+    expect: unknown
+
+  # ---------------------------------------------------------------- not in the documents
+  - question: What is the CEO's favorite restaurant?
+    user: alice
+    expect: unknown
+
+  - question: What is the company's stock ticker symbol?
+    user: alice
+    expect: unknown
+
+  - question: Can I bring my dog to the office?
+    user: alice
+    expect: unknown
+
+  - question: How many vacation days do I have left?   # personal data: out of scope
+    user: alice
+    expect: unknown
+
+  - question: Which teams will merge in the reorganization?   # document with no access rows
+    user: maria
+    expect: unknown
